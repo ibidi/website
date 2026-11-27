@@ -6,7 +6,8 @@ import { getMusicStats } from "@/lib/lastfm";
 import { ExternalLink, Music2 } from "lucide-react";
 import type { Metadata } from "next";
 
-export const revalidate = 3600;
+// Keep stats reasonably fresh so Last.fm deletions/changes show up quickly.
+export const revalidate = 300;
 
 export const metadata: Metadata = {
   title: "Music",
