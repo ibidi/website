@@ -21,6 +21,21 @@ npm run dev
 
 No environment variables are required for local development.
 
+## Now Playing (Last.fm)
+
+The homepage shows the tracks currently scrobbled to your Last.fm account (Spotify, YouTube Music, Apple Music, etc. all feed into Last.fm). To enable it:
+
+1. Create an API app at [last.fm/api/account/create](https://www.last.fm/api/account/create).
+2. Copy `.env.example` to `.env.local` and fill in your API key and username.
+3. For Cloudflare Workers, set the same values as secrets:
+   ```bash
+   npx wrangler secret put LASTFM_API_KEY
+   npx wrangler secret put LASTFM_USERNAME
+   ```
+4. Connect your music sources to Last.fm (Spotify has a native integration; YouTube Music and others work via the *Web Scrobbler* browser extension).
+
+The widget stays hidden until both values are set. Responses are cached for 30 seconds to respect Last.fm rate limits, and the browser refreshes every 30 seconds while the tab is visible.
+
 ## Deployment
 
 ```bash
@@ -29,7 +44,7 @@ npm run deploy
 
 ## Versions
 
-- **v3 (Current):** Minimal portfolio & MDX blog on Cloudflare Workers
+- **v3.1 (Current):** Minimal portfolio & MDX blog on Cloudflare Workers, with a Last.fm-powered Now Playing widget
 - **v2 / v2.1:** Previous Next.js 16 portfolio & API-driven build (`git checkout v2.1`)
 - **v1:** Legacy Nuxt.js & Vue version (`git checkout v1`)
 
