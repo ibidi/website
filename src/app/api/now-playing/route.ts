@@ -44,7 +44,10 @@ async function loadNowPlaying(): Promise<NowPlayingResponse> {
   });
 
   if (!response.ok) {
-    throw new Error(`Last.fm responded with ${response.status}`);
+    const body = await response.text().catch(() => "<no body>");
+    throw new Error(
+      `Last.fm ${response.status} for ${url.toString()} :: ${body.slice(0, 300)}`
+    );
   }
 
   const json = (await response.json()) as {
