@@ -36,6 +36,8 @@ The homepage shows the tracks currently scrobbled to your Last.fm account (Spoti
 
 The widget stays hidden until both values are set. Responses are cached for 30 seconds to respect Last.fm rate limits, and the browser refreshes every 30 seconds while the tab is visible.
 
+There is also a dedicated `/music` page with the live widget, scrobble count, and top artists. On the homepage, a 🟢/🔴 indicator next to the name shows whether something is playing, with the current track title when active.
+
 ## Deployment
 
 ```bash

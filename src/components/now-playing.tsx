@@ -3,10 +3,8 @@
 /* eslint-disable @next/next/no-img-element */
 
 import { ExternalLink, Music2, Radio } from "lucide-react";
-import { useEffect, useState } from "react";
-import type { NowPlayingResponse, NowPlayingTrack } from "@/lib/now-playing";
-
-const POLL_INTERVAL_MS = 30_000;
+import type { NowPlayingTrack } from "@/lib/now-playing";
+import { useNowPlaying } from "@/lib/now-playing-store";
 
 function TrackLink({
   track,
@@ -64,36 +62,7 @@ function TrackLink({
 }
 
 export default function NowPlaying() {
-  const [data, setData] = useState<NowPlayingResponse | null>(null);
-
-  useEffect(() => {
-    let disposed = false;
-
-    async function load() {
-      if (document.visibilityState !== "visible") return;
-      try {
-        const response = await fetch("/api/now-playing", { cache: "no-store" });
-        if (!response.ok) return;
-        const json = (await response.json()) as NowPlayingResponse;
-        if (!disposed) setData(json);
-      } catch {
-        // Keep the last known state — this widget must never break the page.
-      }
-    }
-
-    void load();
-    const interval = window.setInterval(load, POLL_INTERVAL_MS);
-    const onVisibilityChange = () => {
-      if (document.visibilityState === "visible") void load();
-    };
-    document.addEventListener("visibilitychange", onVisibilityChange);
-
-    return () => {
-      disposed = true;
-      window.clearInterval(interval);
-      document.removeEventListener("visibilitychange", onVisibilityChange);
-    };
-  }, []);
+  const data = useNowPlaying();
 
   // No credentials yet: stay invisible instead of showing a broken card.
   if (!data?.configured) return null;
