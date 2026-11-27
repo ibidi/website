@@ -6,8 +6,9 @@ import { getMusicStats } from "@/lib/lastfm";
 import { ExternalLink, Music2 } from "lucide-react";
 import type { Metadata } from "next";
 
-// Keep stats reasonably fresh so Last.fm deletions/changes show up quickly.
-export const revalidate = 300;
+// Rendered on demand with an in-isolate 5-minute cache (see lib/lastfm.ts),
+// so Last.fm deletions show up quickly and never get stuck in the ISR cache.
+export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "Music",

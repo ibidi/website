@@ -13,6 +13,16 @@ export type MusicStats = {
 };
 
 const PLACEHOLDER_IMAGE = "2a96cbd8b46e442fc41c2b86b821562f";
+const CACHE_TTL_MS = 300_000;
+
+// In-isolate cache. Next's persistent data cache survives deploys and can
+// serve stale Last.fm stats, so we cache here instead and fetch fresh.
+let cached: { value: MusicStats; expiresAt: number } | null = null;
+
+function remember(value: MusicStats): MusicStats {
+  cached = { value, expiresAt: Date.now() + CACHE_TTL_MS };
+  return value;
+}
 
 function field(value: unknown, key: string): string {
   if (!value || typeof value !== "object") return "";
@@ -43,6 +53,8 @@ export async function getMusicStats(): Promise<MusicStats> {
     };
   }
 
+  if (cached && cached.expiresAt > Date.now()) return cached.value;
+
   const buildUrl = (method: string, limit?: number) => {
     const url = new URL("https://ws.audioscrobbler.com/2.0/");
     url.searchParams.set("method", method);
@@ -55,7 +67,7 @@ export async function getMusicStats(): Promise<MusicStats> {
 
   const fetchJson = async (url: URL): Promise<Record<string, unknown>> => {
     const response = await fetch(url, {
-      next: { revalidate: 3600 },
+      cache: "no-store",
       headers: { Accept: "application/json" },
     });
     if (!response.ok) throw new Error(`Last.fm ${response.status}`);
@@ -85,19 +97,19 @@ export async function getMusicStats(): Promise<MusicStats> {
       })
       .filter((artist): artist is TopArtist => artist !== null);
 
-    return {
+    return remember({
       configured: true,
       profileUrl: `https://www.last.fm/user/${encodeURIComponent(username)}`,
       scrobbleCount: Number.isFinite(count) ? count : null,
       topArtists,
-    };
+    });
   } catch (error) {
     console.error("[music] Last.fm stats failed:", error);
-    return {
+    return remember({
       configured: true,
       profileUrl: `https://www.last.fm/user/${encodeURIComponent(username)}`,
       scrobbleCount: null,
       topArtists: [],
-    };
+    });
   }
 }
